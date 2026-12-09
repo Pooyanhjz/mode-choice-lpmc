@@ -7,7 +7,9 @@ authors = [
     { name = "Pooyan Hejazi Mahabadi", email = "pooyanhjz76@gmail.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "pandas>=3.1.2",
+]
 
 [project.scripts]
 mode-choice-lpmc = "mode_choice_lpmc:main"
