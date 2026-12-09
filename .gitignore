@@ -1,4 +1,15 @@
+# Python bytecode
 __pycache__/
 *.py[cod]
+
+# Virtual environment and local secrets
 .venv/
 .env
+
+# Data: no redistribution right for LPMC (see DATA.md), download it with the script
+data/
+
+# Tool caches and build output
+.pytest_cache/
+.ruff_cache/
+dist/
