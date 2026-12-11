@@ -1,14 +1,14 @@
 [project]
 name = "mode-choice-lpmc"
 version = "0.1.0"
-description = "Add your description here"
+description = "Travel mode choice on the London Passenger Mode Choice (LPMC) dataset: multinomial logit (Biogeme) versus machine learning."
 readme = "README.md"
 authors = [
     { name = "Pooyan Hejazi Mahabadi", email = "pooyanhjz76@gmail.com" }
 ]
-requires-python = ">=3.14"
+requires-python = ">=3.12"
 dependencies = [
-    "pandas>=3.1.2",
+    "pandas>=2.3,<3",
 ]
 
 [project.scripts]
