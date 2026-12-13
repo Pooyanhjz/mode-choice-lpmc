@@ -2,9 +2,11 @@
 import hashlib
 import urllib.request
 from pathlib import Path
+import pandas as pd
 
 LPMC_URL = "http://transp-or.epfl.ch/data/lpmc.dat"
 LPMC_SHA256 = "033b9eda6742ffa40716bcc4c32bf05cf3a9787058fb8335b65468ac48455338"
+DEFAULT_PATH = Path("data/raw/lpmc.dat")
 
 
 def sha256_of(path: Path) -> str:
@@ -45,3 +47,12 @@ def download_lpmc(
 
     return dest
 
+def load_lpmc(path: Path = DEFAULT_PATH) -> pd.DataFrame:
+
+    if not path.exists():
+        raise FileNotFoundError(
+            f"Dataset not found at {path}. "
+            "Please run download_lpmc() first."
+        )
+
+    return pd.read_csv(path, sep="\t")

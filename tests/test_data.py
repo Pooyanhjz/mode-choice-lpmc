@@ -1,7 +1,5 @@
-
 import pytest
-
-from mode_choice_lpmc.data import sha256_of, download_lpmc
+from mode_choice_lpmc.data import sha256_of, download_lpmc, load_lpmc
 
 
 def test_sha256_of(tmp_path):
@@ -73,3 +71,22 @@ def test_download_lpmc_skips_when_valid(tmp_path):
     assert result == dest
     assert dest.read_bytes() == b"abc"
 
+def test_load_lpmc(tmp_path):
+    file = tmp_path / "sample.dat"
+
+    file.write_text(
+        "trip_id\thousehold_id\ttravel_mode\n"
+        "0\t0\t4\n"
+        "1\t0\t3\n"
+    )
+
+    df = load_lpmc(file)
+
+    assert df.shape == (2, 3)
+    assert list(df.columns) == ["trip_id", "household_id", "travel_mode"]
+
+def test_load_lpmc_missing_file(tmp_path):
+    missing = tmp_path / "missing.dat"
+
+    with pytest.raises(FileNotFoundError):
+        load_lpmc(missing)
