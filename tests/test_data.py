@@ -1,5 +1,6 @@
 import pytest
-from mode_choice_lpmc.data import sha256_of, download_lpmc, load_lpmc
+from mode_choice_lpmc.data import sha256_of, download_lpmc, load_lpmc, validate_lpmc
+import pandas as pd
 
 
 def test_sha256_of(tmp_path):
@@ -90,3 +91,37 @@ def test_load_lpmc_missing_file(tmp_path):
 
     with pytest.raises(FileNotFoundError):
         load_lpmc(missing)
+
+def make_valid_df():
+    return pd.DataFrame({
+        "trip_id": [0, 1],
+        "household_id": [0, 0],
+        "travel_mode": [4, 3],
+        "survey_year": [1, 1],
+    })
+
+def test_validate_lpmc_valid_frame():
+    df = make_valid_df()
+    # Should not raise any exception
+    validate_lpmc(df)   
+
+def test_validate_lpmc_invalid_travel_mode():
+    df = make_valid_df()
+    df.loc[0,"travel_mode"] = 7  # Invalid travel mode
+
+    with pytest.raises(ValueError):
+        validate_lpmc(df)
+
+def test_validate_lpmc_missing_column():
+    df = make_valid_df()
+    df.drop(columns=["trip_id"], inplace=True)
+
+    with pytest.raises(ValueError):
+        validate_lpmc(df)
+
+def test_validate_lpmc_missing_value():
+    df = make_valid_df()
+    df.loc[0,"travel_mode"] = None  # Missing value
+
+    with pytest.raises(ValueError):
+        validate_lpmc(df)
