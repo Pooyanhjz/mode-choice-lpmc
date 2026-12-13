@@ -2,6 +2,7 @@ import pandas as pd
 
 MODE_LABELS = {1: "walk", 2: "cycle", 3: "public_transport", 4: "drive"}
 
+
 def mode_shares(df: pd.DataFrame) -> pd.Series:
     """
     Calculate the mode shares from a LPMC DataFrame.
@@ -18,7 +19,7 @@ def mode_shares(df: pd.DataFrame) -> pd.Series:
     """
     if "travel_mode" not in df.columns:
         raise ValueError("DataFrame must contain 'travel_mode' column.")
-    
+
     labels = df["travel_mode"].map(MODE_LABELS)
     total_trips = len(df)
     if total_trips == 0:

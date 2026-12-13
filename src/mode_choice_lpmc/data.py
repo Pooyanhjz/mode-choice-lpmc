@@ -1,7 +1,7 @@
-
 import hashlib
 import urllib.request
 from pathlib import Path
+
 import pandas as pd
 
 LPMC_URL = "http://transp-or.epfl.ch/data/lpmc.dat"
@@ -21,9 +21,7 @@ def sha256_of(path: Path) -> str:
 
 
 def download_lpmc(
-    dest: Path,
-    url: str = LPMC_URL,
-    expected_sha256: str = LPMC_SHA256
+    dest: Path, url: str = LPMC_URL, expected_sha256: str = LPMC_SHA256
 ) -> Path:
 
     if dest.exists() and sha256_of(dest) == expected_sha256:
@@ -40,31 +38,29 @@ def download_lpmc(
     if actual_sha256 != expected_sha256:
         part.unlink()
         raise ValueError(
-            f"SHA-256 mismatch: expected {expected_sha256}, "
-            f"got {actual_sha256}"
+            f"SHA-256 mismatch: expected {expected_sha256}, got {actual_sha256}"
         )
 
     part.replace(dest)
 
     return dest
 
+
 def load_lpmc(path: Path = DEFAULT_PATH) -> pd.DataFrame:
 
     if not path.exists():
         raise FileNotFoundError(
-            f"Dataset not found at {path}. "
-            "Please run download_lpmc() first."
+            f"Dataset not found at {path}. Please run download_lpmc() first."
         )
 
     return pd.read_csv(path, sep="\t")
+
 
 def validate_lpmc(df):
     missing_columns = [col for col in REQUIRED_COLUMNS if col not in df.columns]
 
     if missing_columns:
-        raise ValueError(
-            f"Missing required columns: {', '.join(missing_columns)}"
-        )
+        raise ValueError(f"Missing required columns: {', '.join(missing_columns)}")
     if df.isna().any().any():
         raise ValueError("DataFrame contains NaN values")
     if not df["travel_mode"].isin([1, 2, 3, 4]).all():
