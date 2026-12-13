@@ -1,6 +1,8 @@
-from mode_choice_lpmc.eda import mode_shares
 import pandas as pd
 import pytest
+
+from mode_choice_lpmc.eda import mode_shares
+
 
 def test_mode_shares():
     df = pd.DataFrame({"travel_mode": [4, 4, 3, 1]})
