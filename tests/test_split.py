@@ -68,9 +68,8 @@ def test_split_by_year_drops_unrequested_years():
 
     train_df, test_df = split_by_year(df, train_years, test_years)
 
-    all_output_years = (
-        set(train_df["survey_year"].unique())
-        | set(test_df["survey_year"].unique())
+    all_output_years = set(train_df["survey_year"].unique()) | set(
+        test_df["survey_year"].unique()
     )
 
     assert all_output_years == {1, 3}
@@ -85,13 +84,9 @@ def test_split_by_year_preserves_index():
 
     train_df, test_df = split_by_year(df, train_years, test_years)
 
-    expected_train_index = df.loc[
-        df["survey_year"].isin(train_years)
-    ].index
+    expected_train_index = df.loc[df["survey_year"].isin(train_years)].index
 
-    expected_test_index = df.loc[
-        df["survey_year"].isin(test_years)
-    ].index
+    expected_test_index = df.loc[df["survey_year"].isin(test_years)].index
 
     pd.testing.assert_index_equal(train_df.index, expected_train_index)
     pd.testing.assert_index_equal(test_df.index, expected_test_index)
