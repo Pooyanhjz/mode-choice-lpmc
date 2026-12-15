@@ -21,6 +21,7 @@ def make_leakage_dfs():
 
     return train_df, test_df
 
+
 def test_household_overlap_counts_shared_households():
     train_df, test_df = make_leakage_dfs()
 
@@ -30,6 +31,7 @@ def test_household_overlap_counts_shared_households():
     assert result["n_shared_households"] == 1
     assert result["share_shared_households"] == pytest.approx(1 / 3)
     assert result["share_test_trips_from_shared"] == pytest.approx(1 / 4)
+
 
 def test_household_overlap_no_shared_households():
     train_df, test_df = make_leakage_dfs()
@@ -42,6 +44,7 @@ def test_household_overlap_no_shared_households():
     assert result["n_shared_households"] == 0
     assert result["share_shared_households"] == 0.0
     assert result["share_test_trips_from_shared"] == 0.0
+
 
 def test_household_overlap_all_households_shared():
     _, test_df = make_leakage_dfs()
@@ -59,6 +62,7 @@ def test_household_overlap_all_households_shared():
     assert result["share_shared_households"] == pytest.approx(1.0)
     assert result["share_test_trips_from_shared"] == pytest.approx(1.0)
 
+
 def test_household_overlap_allows_empty_train():
     train_df = pd.DataFrame(columns=["trip_id", "household_id"])
     test_df = pd.DataFrame(
@@ -75,6 +79,7 @@ def test_household_overlap_allows_empty_train():
     assert result["share_shared_households"] == 0.0
     assert result["share_test_trips_from_shared"] == 0.0
 
+
 def test_household_overlap_does_not_modify_inputs():
     train_df, test_df = make_leakage_dfs()
     train_df_copy = train_df.copy()
@@ -84,6 +89,7 @@ def test_household_overlap_does_not_modify_inputs():
 
     pd.testing.assert_frame_equal(train_df, train_df_copy)
     pd.testing.assert_frame_equal(test_df, test_df_copy)
+
 
 @pytest.mark.parametrize("side", ["train", "test"])
 def test_household_overlap_rejects_missing_column(side):
@@ -96,6 +102,7 @@ def test_household_overlap_rejects_missing_column(side):
     with pytest.raises(ValueError, match="household_id"):
         household_overlap(train_df, test_df)
 
+
 @pytest.mark.parametrize("side", ["train", "test"])
 def test_household_overlap_rejects_nan_household_id(side):
     train_df, test_df = make_leakage_dfs()
@@ -106,6 +113,7 @@ def test_household_overlap_rejects_nan_household_id(side):
 
     with pytest.raises(ValueError, match="NaN"):
         household_overlap(train_df, test_df)
+
 
 def test_household_overlap_rejects_empty_test():
     train_df, test_df = make_leakage_dfs()
