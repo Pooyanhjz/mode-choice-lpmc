@@ -13,3 +13,9 @@ data/
 .pytest_cache/
 .ruff_cache/
 dist/
+
+# Biogeme output files
+biogeme.toml
+__*.iter 
+*.html
+saved_results/
