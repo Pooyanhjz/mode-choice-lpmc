@@ -37,9 +37,8 @@ def build_utilities() -> dict:
     b_pt_bus = Beta("b_pt_bus", 0, None, None, 0)
     b_pt_int = Beta("b_pt_int", 0, None, None, 0)
 
-    # Generic cost coefficient and public transport interchanges.
+    # Generic cost coefficient.
     b_cost = Beta("b_cost", 0, None, None, 0)
-    b_interchanges = Beta("b_interchanges", 0, None, None, 0)
 
     # Data columns.
     dur_walking = Variable("dur_walking")
@@ -49,7 +48,6 @@ def build_utilities() -> dict:
     dur_pt_rail = Variable("dur_pt_rail")
     dur_pt_bus = Variable("dur_pt_bus")
     dur_pt_int = Variable("dur_pt_int")
-    pt_interchanges = Variable("pt_interchanges")
     cost_transit = Variable("cost_transit")
     cost_driving_fuel = Variable("cost_driving_fuel")
     cost_driving_ccharge = Variable("cost_driving_ccharge")
@@ -63,7 +61,6 @@ def build_utilities() -> dict:
         + b_pt_bus * dur_pt_bus
         + b_pt_int * dur_pt_int
         + b_cost * cost_transit
-        + b_interchanges * pt_interchanges
     )
     v_drive = (
         asc_drive
