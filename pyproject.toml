@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "biogeme>=3.3.5,<3.4",
     "pandas>=2.3,<3",
 ]
 
