@@ -19,3 +19,4 @@ biogeme.toml
 __*.iter 
 *.html
 saved_results/
+mnl_*.yaml
