@@ -1,30 +1,67 @@
 import pandas as pd
+import numpy as np
 
 
 def compute_metrics(
     probs: pd.DataFrame, choices: pd.Series, eps: float = 1e-15
 ) -> dict:
     """
-    Compute evaluation metrics for a multinomial logit model.
+    Compute evaluation metrics for a choice model's predicted probabilities.
 
     Parameters
     ----------
     probs : pd.DataFrame
-        A DataFrame containing predicted probabilities for each alternative.
+        Predicted probabilities, one row per trip and one column per
+        alternative. Column labels are the alternative codes (for example
+        1 walk, 2 cycle, 3 public transport, 4 drive). Each row must sum to 1.
     choices : pd.Series
-        A Series containing the actual choices made by individuals.
+        The alternative actually chosen on each trip, using the same codes as
+        the columns of ``probs``. Its index must have exactly the same labels,
+        in the same order, as the index of ``probs``.
     eps : float, optional
-        A small value to avoid log(0) in log-likelihood calculation. Default is 1e-15.
+        Lower bound applied to the probability of the chosen alternative
+        before taking its log, so that a probability of 0 gives a large but
+        finite log-loss instead of infinity. Default is 1e-15.
 
     Returns
     -------
-    dict[str, float]
-        A dictionary containing the computed metrics:
-            - 'Accuracy': The proportion of correct predictions.
-            - 'Log-loss': The negative log-likelihood of the predicted probabilities.
-            - 'Predicted shares': A dictionary with the predicted share for each alternative.
-            - 'Observed shares': A dictionary with the observed share for each alternative.
+    dict
+        The computed metrics:
+
+        - ``"accuracy"`` (float): share of trips where the alternative with the
+          highest predicted probability is the one chosen.
+        - ``"log_loss"`` (float): mean negative log-probability of the chosen
+          alternative, ``-mean(log(max(P(chosen), eps)))``. Lower is better.
+        - ``"shares_pred"`` (dict): predicted market share of each alternative,
+          the mean of its probability column, keyed by alternative code.
+        - ``"shares_obs"`` (dict): observed market share of each alternative,
+          the fraction of trips that chose it, keyed by alternative code.
+          Alternatives that no trip chose have a share of 0.
+
+    Raises
+    ------
+    ValueError
+        If ``probs`` or ``choices`` contain NaN values, if their indexes do
+        not match, if ``choices`` contains a code that is not a column of
+        ``probs``, or if any row of ``probs`` does not sum to 1.
+
+    Notes
+    -----
+    The inputs are not modified.
     """
+    if probs.isna().any().any():
+        raise ValueError("NaN values found in predicted probabilities.")
+    if choices.isna().any():
+        raise ValueError("NaN values found in actual choices.")
+    if not probs.index.equals(choices.index):
+        raise ValueError("Index of probabilities and choices must match.")
+    if not choices.isin(probs.columns).all():
+        raise ValueError(
+            "Choices contain values not present in the probability columns."
+        )
+    row_sums = probs.sum(axis=1)
+    if not np.isclose(row_sums, 1, rtol=1e-6).all():
+        raise ValueError("Predicted probabilities do not sum to 1 for all rows.")
     raise NotImplementedError(
         "This function is a placeholder and needs to be implemented."
     )
