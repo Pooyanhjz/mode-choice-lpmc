@@ -6,7 +6,7 @@ The specification is documented in docs/mnl_specification.md.
 from biogeme.biogeme import BIOGEME
 from biogeme.database import Database
 from biogeme.expressions import Beta, Variable
-from biogeme.models import loglogit
+from biogeme.models import logit, loglogit
 
 WALK, CYCLE, PT, DRIVE = 1, 2, 3, 4
 
@@ -89,3 +89,27 @@ def estimate_mnl(train_df, model_name="mnl_v1"):
     biogeme_model = BIOGEME(database, log_probability)
     biogeme_model.model_name = model_name
     return biogeme_model.estimate()
+
+
+def predict_probabilities(test_df, betas):
+    """Compute predicted choice probabilities for the test set.
+
+    Args:
+        test_df: Test DataFrame with LPMC data.
+        betas: Dict from parameter name to value, estimated on the training
+            years.
+
+    Returns:
+        A DataFrame of predicted probabilities, one row per trip and one column
+        per alternative (1 walk, 2 cycle, 3 public transport, 4 drive). Its
+        index is the same as test_df's.
+    """
+    utilities = build_utilities()
+    availability = {WALK: 1, CYCLE: 1, PT: 1, DRIVE: 1}
+    logit_dict = {str(mode): logit(utilities, availability, mode) for mode in utilities}
+    database = Database("lpmc_test", test_df)
+    biogeme_model = BIOGEME(database, logit_dict)
+    pred = biogeme_model.simulate(the_beta_values=betas)
+    pred.columns = pred.columns.astype(int)
+    pred.index = test_df.index
+    return pred
