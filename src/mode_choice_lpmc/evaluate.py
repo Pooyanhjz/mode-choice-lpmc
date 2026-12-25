@@ -1,5 +1,5 @@
-import pandas as pd
 import numpy as np
+import pandas as pd
 
 
 def compute_metrics(
@@ -62,6 +62,21 @@ def compute_metrics(
     row_sums = probs.sum(axis=1)
     if not np.isclose(row_sums, 1, rtol=1e-6).all():
         raise ValueError("Predicted probabilities do not sum to 1 for all rows.")
-    raise NotImplementedError(
-        "This function is a placeholder and needs to be implemented."
+    predicted_choices = probs.idxmax(axis=1)
+    accuracy = (predicted_choices == choices).mean()
+    rows = np.arange(len(probs))
+    cols = probs.columns.get_indexer(choices)
+    chosen_probs = probs.to_numpy()[rows, cols]
+    log_loss = -np.mean(np.log(np.clip(chosen_probs, eps, 1)))
+    shares_pred = probs.mean().to_dict()
+    shares_obs = (
+        choices.value_counts(normalize=True)
+        .reindex(probs.columns, fill_value=0)
+        .to_dict()
     )
+    return {
+        "accuracy": float(accuracy),
+        "log_loss": float(log_loss),
+        "shares_pred": shares_pred,
+        "shares_obs": shares_obs,
+    }
