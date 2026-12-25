@@ -12,7 +12,7 @@ WALK, CYCLE, PT, DRIVE = 1, 2, 3, 4
 
 
 def build_utilities() -> dict:
-    """Build the v1 MNL utility functions, as in docs/mnl_specification.md.
+    """Build the v1.1 MNL utility functions, as in docs/mnl_specification.md.
 
     Walk is the base alternative and has no constant. Time coefficients are
     mode-specific; ``b_cost`` is generic, shared by public transport and drive.
@@ -71,7 +71,7 @@ def build_utilities() -> dict:
     return {WALK: v_walk, CYCLE: v_cycle, PT: v_pt, DRIVE: v_drive}
 
 
-def estimate_mnl(train_df, model_name="mnl_v1"):
+def estimate_mnl(train_df, model_name="mnl_v1_1"):
     """Estimate the MNL model using Biogeme.
 
     Args:
