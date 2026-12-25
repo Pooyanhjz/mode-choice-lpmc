@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from mode_choice_lpmc.data import load_lpmc
-from mode_choice_lpmc.mnl import build_utilities, estimate_mnl
+from mode_choice_lpmc.mnl import build_utilities, estimate_mnl, predict_probabilities
 from mode_choice_lpmc.split import split_by_year
 
 LPMC_PATH = Path(__file__).resolve().parents[1] / "data" / "raw" / "lpmc.dat"
@@ -126,3 +126,99 @@ def mnl_v1_estimates(tmp_path_factory):
 def test_mnl_v1_coefficients_have_expected_signs(mnl_v1_estimates, beta_name):
     value = mnl_v1_estimates[beta_name]
     assert value < 0, f"{beta_name} = {value:.4f}, expected negative"
+
+
+def make_tiny_trips():
+    """Two trips with every column build_utilities uses.
+
+    The index is deliberately non-default and out of order, so a function
+    that loses or reorders it shows up in tests.
+    """
+    return pd.DataFrame(
+        {
+            "dur_walking": [0.50, 1.20],
+            "dur_cycling": [0.20, 0.40],
+            "dur_driving": [0.15, 0.30],
+            "dur_pt_access": [0.10, 0.05],
+            "dur_pt_rail": [0.00, 0.40],
+            "dur_pt_bus": [0.25, 0.00],
+            "dur_pt_int": [0.00, 0.10],
+            "cost_transit": [1.75, 2.80],
+            "cost_driving_fuel": [0.60, 1.40],
+            "cost_driving_ccharge": [0.00, 11.50],
+        },
+        index=pd.Index([1003, 1001], name="trip_id"),
+    )
+
+
+def zero_betas():
+    """Return a dict of all-zero betas for the v1 model."""
+    return {name: 0.0 for name in TRUE_PARAMETERS}
+
+
+def test_predict_equal_probabilities_when_betas_are_zero():
+    trips = make_tiny_trips()
+    zero_beta_dict = zero_betas()
+    probs = predict_probabilities(trips, zero_beta_dict)
+    expected_probs = pd.DataFrame(
+        {
+            1: [0.25, 0.25],
+            2: [0.25, 0.25],
+            3: [0.25, 0.25],
+            4: [0.25, 0.25],
+        },
+        index=trips.index,
+    )
+    pd.testing.assert_frame_equal(probs, expected_probs)
+
+
+def test_predict_drive_constant_doubles_drive_odds():
+    trips = make_tiny_trips()
+    nonzero_betas = zero_betas()
+    nonzero_betas["asc_drive"] = np.log(2)
+    probs = predict_probabilities(trips, nonzero_betas)
+    # exp(ln 2) = 2 for drive and exp(0) = 1 for the others, so 2/5 and 1/5.
+    expected_probs = pd.DataFrame(
+        {
+            1: [1 / 5, 1 / 5],
+            2: [1 / 5, 1 / 5],
+            3: [1 / 5, 1 / 5],
+            4: [2 / 5, 2 / 5],
+        },
+        index=trips.index,
+    )
+    pd.testing.assert_frame_equal(probs, expected_probs)
+
+
+def test_predict_keeps_index_and_mode_columns():
+    trips = make_tiny_trips()
+    zero_betas_dict = zero_betas()
+    probs = predict_probabilities(trips, zero_betas_dict)
+    pd.testing.assert_index_equal(trips.index, probs.index)
+    pd.testing.assert_index_equal(probs.columns, pd.Index([1, 2, 3, 4]))
+
+
+def test_predict_does_not_change_input():
+    trips = make_tiny_trips()
+    trips_snapshot = trips.copy()
+    betas = zero_betas()
+    predict_probabilities(trips, betas)
+    pd.testing.assert_frame_equal(trips, trips_snapshot)
+
+
+def test_predict_gives_each_trip_its_own_probabilities():
+    trips = make_tiny_trips()
+    trips["dur_walking"] = [1.0, 2.0]
+    non_zero_betas = zero_betas()
+    non_zero_betas["b_time_walk"] = -np.log(2)
+    probs = predict_probabilities(trips, non_zero_betas)
+    expected_probs = pd.DataFrame(
+        {
+            1: [1 / 7, 1 / 13],
+            2: [2 / 7, 4 / 13],
+            3: [2 / 7, 4 / 13],
+            4: [2 / 7, 4 / 13],
+        },
+        index=trips.index,
+    )
+    pd.testing.assert_frame_equal(probs, expected_probs)

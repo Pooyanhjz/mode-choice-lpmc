@@ -89,3 +89,18 @@ def estimate_mnl(train_df, model_name="mnl_v1"):
     biogeme_model = BIOGEME(database, log_probability)
     biogeme_model.model_name = model_name
     return biogeme_model.estimate()
+
+
+def predict_probabilities(test_df, betas):
+    """Compute predicted choice probabilities for the test set.
+
+    Args:
+        test_df: Test DataFrame with LPMC data, travel_mode coded 1-4.
+        betas: Estimated parameters from the MNL model.
+    returns:
+        A DataFrame of predicted probabilities, one row per trip and one column
+        per alternative (1 walk, 2 cycle, 3 public transport, 4 drive).
+    """
+    raise NotImplementedError(
+        "This function is a placeholder and needs to be implemented."
+    )
