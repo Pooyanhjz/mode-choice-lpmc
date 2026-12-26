@@ -1,4 +1,4 @@
-# MNL specification (v1)
+# MNL specification (v1.1)
 
 Base multinomial logit model for LPMC travel mode choice, estimated with
 Biogeme on survey years 1-2 and evaluated on survey year 3. Column names and
@@ -31,7 +31,7 @@ negative. The constants have no expected sign.
 For a time coefficient `b_t`, the value of time is `b_t / b_cost`, in GBP per
 hour, because times are in hours and costs in GBP.
 
-## Left out of v1, and why
+## Left out of v1.1, and why
 - `driving_traffic_percent`: its unit is not documented.
 - `pt_interchanges`: positive and not significant (p = 0.60), probably
   already captured by `dur_pt_int`.
