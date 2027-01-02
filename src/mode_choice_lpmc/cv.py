@@ -1,3 +1,6 @@
+from sklearn.model_selection import StratifiedGroupKFold
+
+
 def household_folds(df, n_splits=5, random_state=42):
     """Split trips into cross-validation folds without splitting households.
 
@@ -17,4 +20,10 @@ def household_folds(df, n_splits=5, random_state=42):
     Raises:
         ValueError: If household_id is missing from df.
     """
-    raise NotImplementedError("This function is not completely implemented yet!")
+    if "household_id" not in df.columns:
+        raise ValueError("Dataframe must contain household_id column")
+
+    splitter = StratifiedGroupKFold(
+        n_splits=n_splits, shuffle=True, random_state=random_state
+    )
+    return list(splitter.split(X=df, y=df["travel_mode"], groups=df["household_id"]))
